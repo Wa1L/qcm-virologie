@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>QCM — Quiz</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧬</text></svg>"/>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --ink:#0f172a; --muted:#64748b; --line:#e2e8f0;
+    --teal:#0d9488; --teal-dark:#0f766e; --indigo:#4f46e5;
+    --ok:#16a34a; --ko:#dc2626;
+  }
+  [hidden]{display:none !important}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:
+      radial-gradient(900px 520px at 8% -10%, #ccfbf1 0%, transparent 60%),
+      radial-gradient(900px 520px at 100% 0%, #e0e7ff 0%, transparent 55%),
+      #f1f5f9;
+    color:var(--ink); min-height:100vh; padding:22px 16px 70px; line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:900px;margin:0 auto}
+
+  /* ---------- Nav ---------- */
+  .nav{display:flex;align-items:center;gap:12px;margin-bottom:18px;flex-wrap:wrap}
+  .back{
+    display:inline-flex;align-items:center;gap:7px;text-decoration:none;color:#475569;
+    background:#fff;border:1px solid var(--line);border-radius:12px;padding:9px 15px;
+    font-size:.84rem;font-weight:750;transition:all .15s;
+  }
+  .back:hover{background:#f8fafc;transform:translateX(-2px)}
+
+  /* ---------- Header ---------- */
+  .topbar{
+    display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;
+    background:linear-gradient(120deg,#0f766e 0%, #0e7490 45%, #4338ca 100%);
+    color:#fff;border-radius:20px;padding:22px 24px;
+    box-shadow:0 18px 40px -18px rgba(15,118,110,.65);
+  }
+  .brand{display:flex;gap:14px;align-items:center}
+  .logo{
+    width:48px;height:48px;border-radius:14px;display:grid;place-items:center;
+    background:rgba(255,255,255,.16);font-size:24px;flex:0 0 auto;
+    border:1px solid rgba(255,255,255,.25);
+  }
+  .topbar h1{font-size:1.12rem;font-weight:800;letter-spacing:-.2px;line-height:1.25}
+  .topbar p{font-size:.8rem;opacity:.85;margin-top:3px}
+  .badges{display:flex;gap:8px;flex-wrap:wrap}
+  .badge{
+    background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);
+    padding:7px 14px;border-radius:999px;font-size:.76rem;font-weight:700;white-space:nowrap;
+    letter-spacing:.3px;
+  }
+
+  /* ---------- Controls ---------- */
+  .controls{display:flex;align-items:center;gap:8px;margin:16px 2px 0;flex-wrap:wrap}
+  .toggle{
+    font-family:inherit;font-size:.78rem;font-weight:750;cursor:pointer;
+    background:#fff;border:1px solid var(--line);border-radius:999px;padding:7px 14px;color:#475569;
+    transition:all .15s;
+  }
+  .toggle:hover{background:#f8fafc}
+  .toggle.on{background:#eef2ff;border-color:#c7d2fe;color:#4338ca}
+  .controls .spacer{flex:1}
+  .loading{margin-top:20px;color:var(--muted);font-weight:600;font-size:.9rem}
+
+  /* ---------- Progress ---------- */
+  .progress{margin:18px 0 16px}
+  .bar{height:9px;background:#e2e8f0;border-radius:999px;overflow:hidden;box-shadow:inset 0 1px 2px rgba(0,0,0,.06)}
+  .bar > div{
+    height:100%;width:0%;border-radius:999px;
+    background:linear-gradient(90deg,#0d9488,#4f46e5);
+    transition:width .35s cubic-bezier(.4,0,.2,1);
+  }
+  .meta{display:flex;justify-content:space-between;font-size:.78rem;color:var(--muted);margin-top:8px;font-weight:600}
+  .meta #scoreLive{color:var(--teal-dark)}
+
+  /* ---------- Card ---------- */
+  .card{
+    background:#fff;border-radius:20px;padding:26px 26px 22px;
+    box-shadow:0 22px 48px -26px rgba(15,23,42,.35), 0 2px 6px rgba(15,23,42,.04);
+    border:1px solid rgba(226,232,240,.9);
+    animation:rise .32s cubic-bezier(.22,1,.36,1);
+  }
+  @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+  .chip{
+    display:inline-block;font-size:.68rem;font-weight:800;letter-spacing:.7px;text-transform:uppercase;
+    color:#0f766e;background:#ccfbf1;border:1px solid #99f6e4;
+    padding:5px 11px;border-radius:999px;
+  }
+  .chip.multi{color:#4338ca;background:#e0e7ff;border-color:#c7d2fe}
+
+  .qtext{font-size:1.06rem;font-weight:750;line-height:1.45;letter-spacing:-.15px;margin-bottom:8px}
+  .qtext .num{color:var(--indigo);font-weight:800}
+  .hint{font-size:.78rem;color:var(--muted);font-weight:600;margin-bottom:16px}
+
+  .options{display:flex;flex-direction:column;gap:10px}
+  .opt{
+    display:flex;gap:13px;align-items:flex-start;width:100%;text-align:left;
+    background:#f8fafc;border:1.5px solid var(--line);border-radius:13px;
+    padding:13px 15px;font-size:.93rem;font-family:inherit;color:var(--ink);
+    cursor:pointer;transition:all .16s ease;line-height:1.45;
+  }
+  .opt:hover:not(.locked){border-color:#14b8a6;background:#f0fdfa;transform:translateX(3px)}
+  .opt:focus-visible{outline:2px solid var(--indigo);outline-offset:2px}
+  .letter{
+    flex:0 0 27px;height:27px;border-radius:8px;background:#e2e8f0;color:#334155;
+    display:grid;place-items:center;font-weight:800;font-size:.76rem;transition:all .16s;
+    border:1.5px solid transparent;
+  }
+  .opt.locked{cursor:default}
+  .opt.sel{border-color:var(--indigo);background:#eef2ff}
+  .opt.sel .letter{background:var(--indigo);color:#fff;border-color:#4338ca}
+  .opt.correct{background:#ecfdf5;border-color:var(--ok);box-shadow:0 0 0 3px rgba(22,163,74,.09)}
+  .opt.correct .letter{background:var(--ok);color:#fff}
+  .opt.wrong{background:#fef2f2;border-color:var(--ko);box-shadow:0 0 0 3px rgba(220,38,38,.08)}
+  .opt.wrong .letter{background:var(--ko);color:#fff}
+  .opt.dim{opacity:.55}
+
+  /* ---------- Feedback ---------- */
+  .feedback{
+    margin-top:18px;border-radius:13px;padding:14px 16px;font-size:.88rem;
+    display:flex;gap:11px;align-items:flex-start;animation:rise .25s ease;
+    border:1px solid;
+  }
+  .feedback .ic{font-size:1.05rem;line-height:1.2}
+  .feedback b{display:block;margin-bottom:3px;font-size:.86rem;letter-spacing:.2px}
+  .feedback.ok{background:#ecfdf5;border-color:#bbf7d0;color:#065f46}
+  .feedback.ko{background:#fef2f2;border-color:#fecaca;color:#991b1b}
+  .feedback .exp{color:#334155;margin-top:5px;font-size:.85rem}
+  .feedback .ansline{margin-top:6px;font-size:.85rem;color:#0f172a}
+  .feedback .ansline span{font-weight:800;color:#0f766e}
+
+  /* ---------- Buttons ---------- */
+  .actions{display:flex;justify-content:flex-end;gap:10px;margin-top:20px}
+  .btn{
+    font-family:inherit;font-size:.9rem;font-weight:750;letter-spacing:.2px;
+    border:none;border-radius:12px;padding:12px 22px;cursor:pointer;transition:all .16s;
+    text-decoration:none;display:inline-flex;align-items:center;gap:7px;
+  }
+  .btn-primary{background:linear-gradient(120deg,#0d9488,#4338ca);color:#fff;box-shadow:0 10px 22px -10px rgba(67,56,202,.75)}
+  .btn-primary:hover:not(:disabled){filter:brightness(1.07);transform:translateY(-1px)}
+  .btn-primary:disabled{background:#cbd5e1;color:#f8fafc;box-shadow:none;cursor:not-allowed}
+  .btn-ghost{background:#f1f5f9;color:#475569;border:1px solid var(--line)}
+  .btn-ghost:hover{background:#e2e8f0}
+  a.btn{cursor:pointer}
+
+  /* ---------- Result ---------- */
+  .result-head{text-align:center;padding:8px 0 4px}
+  .ring{
+    width:150px;height:150px;border-radius:50%;margin:6px auto 16px;
+    display:grid;place-items:center;position:relative;
+  }
+  .ring::after{content:"";position:absolute;inset:11px;background:#fff;border-radius:50%}
+  .ring-inner{position:relative;z-index:1;text-align:center}
+  .ring-inner .pct{font-size:1.9rem;font-weight:850;letter-spacing:-1px;line-height:1}
+  .ring-inner .sub{font-size:.7rem;color:var(--muted);font-weight:700;letter-spacing:.6px;text-transform:uppercase;margin-top:4px}
+  .result-title{font-size:1.25rem;font-weight:800;margin-bottom:4px}
+  .result-sub{color:var(--muted);font-size:.9rem;margin-bottom:22px}
+
+  .recap{border-top:1px solid var(--line);padding-top:18px;margin-top:4px}
+  .recap h3{font-size:.78rem;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);margin-bottom:12px}
+  .recap-item{
+    background:#f8fafc;border:1px solid var(--line);border-left:4px solid var(--ko);
+    border-radius:10px;padding:11px 14px;margin-bottom:9px;font-size:.85rem;
+  }
+  .recap-item .rq{font-weight:750;margin-bottom:5px;line-height:1.45}
+  .recap-item .ra{color:#166534;font-size:.8rem;line-height:1.5}
+  .recap-item .rb{color:#991b1b;font-size:.8rem;margin-top:3px;line-height:1.5}
+  .newbest{
+    margin:0 0 14px;background:#ecfdf5;border:1px solid #bbf7d0;color:#065f46;
+    border-radius:12px;padding:11px 14px;font-size:.85rem;font-weight:750;text-align:center;
+    animation:rise .3s ease;
+  }
+
+  footer{
+    margin-top:22px;font-size:.76rem;color:var(--muted);line-height:1.7;text-align:center;padding:0 8px;
+  }
+  footer strong{color:#334155}
+
+  @media (max-width:560px){
+    .card{padding:20px 16px 18px}
+    .topbar{padding:18px}
+    .actions{flex-wrap:wrap}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="nav">
+    <a class="back" href="./">← Accueil</a>
+    <button class="toggle" id="shuffleBtn" type="button" title="Mélanger l’ordre des questions">🔀 Mélanger : non</button>
+  </div>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo" id="tIcon">🧬</div>
+      <div>
+        <h1 id="tTitle">Chargement…</h1>
+        <p id="tSub"></p>
+      </div>
+    </div>
+    <div class="badges">
+      <span class="badge" id="tBadge">…</span>
+    </div>
+  </header>
+
+  <div class="controls" id="controls" hidden>
+    <button class="toggle" id="shuffleBtn2" type="button">🔀 Mélanger : non</button>
+    <span class="spacer"></span>
+  </div>
+
+  <p class="loading" id="loading">Chargement des questions…</p>
+
+  <div class="progress" id="progressWrap" hidden>
+    <div class="bar"><div id="fill"></div></div>
+    <div class="meta">
+      <span id="counter">Question 1 / 1</span>
+      <span id="scoreLive">Score : 0 / 0</span>
+    </div>
+  </div>
+
+  <!-- QUESTION CARD -->
+  <section class="card" id="card" hidden>
+    <div class="chips">
+      <span class="chip" id="chip">Catégorie</span>
+      <span class="chip multi" id="chipMulti">Plusieurs réponses possibles</span>
+    </div>
+    <h2 class="qtext" id="qtext"></h2>
+    <p class="hint">Sélectionnez <strong>une ou plusieurs</strong> propositions, puis validez.</p>
+    <div class="options" id="options"></div>
+    <div class="feedback" id="feedback" hidden></div>
+    <div class="actions">
+      <button class="btn btn-primary" id="mainBtn" disabled>Valider ma réponse</button>
+    </div>
+  </section>
+
+  <!-- RESULT CARD -->
+  <section class="card" id="resultCard" hidden>
+    <div class="result-head">
+      <div class="ring" id="ring">
+        <div class="ring-inner">
+          <div class="pct" id="pct">0%</div>
+          <div class="sub">Score</div>
+        </div>
+      </div>
+      <div class="result-title" id="resultTitle"></div>
+      <div class="result-sub" id="resultSub"></div>
+    </div>
+    <div class="newbest" id="newBest" hidden>🏅 Nouveau meilleur score !</div>
+    <div class="recap" id="recap"></div>
+    <div class="actions">
+      <a class="btn btn-ghost" href="./">← Tous les thèmes</a>
+      <button class="btn btn-ghost" id="restartBtn">↺ Recommencer</button>
+    </div>
+  </section>
+
+  <footer>
+    Notation : question juste <strong>uniquement si la sélection correspond exactement</strong> à l’ensemble des bonnes réponses.<br>
+    <span id="footSrc"></span>
+  </footer>
+</div>
+
+<script src="data/manifest.js"></script>
+<script>
+/* =========================================================
+   Chargement du QCM selon ?q=<id>  (id ∈ manifest ou "exam")
+   ========================================================= */
+const LETTERS = ["A","B","C","D","E","F","G"];
+const EXAM_COUNT = 40;
+
+const params = new URLSearchParams(location.search);
+let quizId = params.get("q") || "imfv";
+
+const manifest = window.QUIZ_MANIFEST || [];
+
+function loadScript(src){
+  return new Promise((res, rej) => {
+    const s = document.createElement("script");
+    s.src = src; s.onload = () => res(); s.onerror = () => rej(new Error("Échec du chargement : " + src));
+    document.head.appendChild(s);
+  });
+}
+
+function shuffleArr(arr){
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function sameSet(a, b){
+  if (a.length !== b.length) return false;
+  const sb = [...b].sort((x,y)=>x-y);
+  const sa = [...a].sort((x,y)=>x-y);
+  return sa.every((v,i)=>v===sb[i]);
+}
+
+let QUIZ = null;      // {id,title,subtitle,icon,source,questions}
+let QUESTIONS = [];   // ordre courant (éventuellement mélangé)
+
+async function boot(){
+  const isExam = quizId === "exam";
+  const meta = manifest.find(t => t.id === quizId);
+
+  if (!isExam && !meta){ location.replace("./"); return; }
+
+  try{
+    if (isExam){
+      await Promise.all(manifest.map(t => loadScript("data/" + t.id + ".js")));
+      const all = [];
+      for (const t of manifest){
+        const qz = (window.QUIZZES || {})[t.id];
+        if (!qz) continue;
+        for (const q of qz.questions) all.push({ ...q, cat: t.icon + " " + q.cat });
+      }
+      const picked = shuffleArr(all).slice(0, Math.min(EXAM_COUNT, all.length));
+      QUIZ = {
+        id: "exam",
+        title: "Examen blanc",
+        subtitle: "Mélange aléatoire de questions de tous les thèmes",
+        icon: "🎯",
+        source: "Questions tirées au sort parmi les 5 thèmes du site.",
+        questions: picked
+      };
+    } else {
+      await loadScript("data/" + quizId + ".js");
+      QUIZ = (window.QUIZZES || {})[quizId];
+      if (!QUIZ){ location.replace("./"); return; }
+    }
+  }catch(e){
+    document.getElementById("loading").textContent = "Erreur : " + e.message;
+    return;
+  }
+
+  initQuiz();
+}
+
+function applyOrder(){
+  QUESTIONS = state.shuffle ? shuffleArr(QUIZ.questions) : [...QUIZ.questions];
+}
+
+/* ---------- État + éléments ---------- */
+const el = {};
+function initQuiz(){
+  document.title = "QCM — " + QUIZ.title;
+
+  el.tIcon = document.getElementById("tIcon");
+  el.tTitle = document.getElementById("tTitle");
+  el.tSub = document.getElementById("tSub");
+  el.tBadge = document.getElementById("tBadge");
+  el.loading = document.getElementById("loading");
+  el.progressWrap = document.getElementById("progressWrap");
+  el.fill = document.getElementById("fill");
+  el.counter = document.getElementById("counter");
+  el.scoreLive = document.getElementById("scoreLive");
+  el.card = document.getElementById("card");
+  el.resultCard = document.getElementById("resultCard");
+  el.chip = document.getElementById("chip");
+  el.chipMulti = document.getElementById("chipMulti");
+  el.qtext = document.getElementById("qtext");
+  el.options = document.getElementById("options");
+  el.feedback = document.getElementById("feedback");
+  el.mainBtn = document.getElementById("mainBtn");
+  el.restartBtn = document.getElementById("restartBtn");
+  el.ring = document.getElementById("ring");
+  el.pct = document.getElementById("pct");
+  el.resultTitle = document.getElementById("resultTitle");
+  el.resultSub = document.getElementById("resultSub");
+  el.recap = document.getElementById("recap");
+  el.newBest = document.getElementById("newBest");
+  el.controls = document.getElementById("controls");
+  el.footSrc = document.getElementById("footSrc");
+
+  el.tIcon.textContent = QUIZ.icon || "🧬";
+  el.tTitle.textContent = QUIZ.title;
+  el.tSub.textContent = QUIZ.subtitle || "";
+  el.tBadge.textContent = QUIZ.questions.length + " QCM · Réponses multiples";
+  el.footSrc.textContent = QUIZ.source || "";
+
+  el.loading.hidden = true;
+  el.progressWrap.hidden = false;
+  el.controls.hidden = false;
+  el.card.hidden = false;
+  el.resultCard.hidden = true;
+
+  state = { i:0, score:0, answered:false, selected:new Set(), wrong:[], shuffle:false };
+  applyOrder();
+  syncShuffleButtons();
+
+  renderQuestion();
+}
+
+let state = { i:0, score:0, answered:false, selected:new Set(), wrong:[], shuffle:false };
+
+/* ---------- Shuffle toggle ---------- */
+function syncShuffleButtons(){
+  const label = "🔀 Mélanger : " + (state.shuffle ? "oui" : "non");
+  document.getElementById("shuffleBtn").classList.toggle("on", state.shuffle);
+  document.getElementById("shuffleBtn").textContent = label;
+  document.getElementById("shuffleBtn2").classList.toggle("on", state.shuffle);
+  document.getElementById("shuffleBtn2").textContent = label;
+}
+function toggleShuffle(){
+  state.shuffle = !state.shuffle;
+  applyOrder();
+  state.i = 0; state.score = 0; state.answered = false;
+  state.selected = new Set(); state.wrong = [];
+  el.resultCard.hidden = true;
+  el.card.hidden = false;
+  syncShuffleButtons();
+  renderQuestion();
+  window.scrollTo({ top:0, behavior:"smooth" });
+}
+["shuffleBtn","shuffleBtn2"].forEach(id =>
+  document.getElementById(id).addEventListener("click", toggleShuffle)
+);
+
+/* ---------- Rendu ---------- */
+function renderQuestion(){
+  const q = QUESTIONS[state.i];
+  if (!q){ showResult(); return; }
+  state.answered = false;
+  state.selected = new Set();
+
+  el.chip.textContent = q.cat;
+  el.chipMulti.hidden = q.a.length < 2;
+  el.qtext.innerHTML = `<span class="num">Q${state.i+1}.</span> ${q.q}`;
+  el.options.innerHTML = "";
+  el.feedback.hidden = true;
+  el.feedback.className = "feedback";
+  el.mainBtn.disabled = true;
+  el.mainBtn.textContent = "Valider ma réponse";
+
+  q.opts.forEach((txt, idx) => {
+    const b = document.createElement("button");
+    b.className = "opt";
+    b.type = "button";
+    b.dataset.idx = idx;
+    b.innerHTML = `<span class="letter">${LETTERS[idx]}</span><span class="txt">${txt}</span>`;
+    b.addEventListener("click", () => toggle(idx, b));
+    el.options.appendChild(b);
+  });
+
+  updateProgress();
+}
+
+function toggle(idx, btn){
+  if (state.answered) return;
+  if (state.selected.has(idx)){
+    state.selected.delete(idx);
+    btn.classList.remove("sel");
+  } else {
+    state.selected.add(idx);
+    btn.classList.add("sel");
+  }
+  el.mainBtn.disabled = state.selected.size === 0;
+}
+
+function validate(){
+  const q = QUESTIONS[state.i];
+  const chosen = [...state.selected];
+  const isRight = sameSet(chosen, q.a);
+  state.answered = true;
+
+  const buttons = [...el.options.children];
+  buttons.forEach((b, idx) => {
+    b.classList.add("locked");
+    b.classList.remove("sel");
+    b.disabled = true;
+    if (q.a.includes(idx)) b.classList.add("correct");
+    else if (chosen.includes(idx)) b.classList.add("wrong");
+    else b.classList.add("dim");
+  });
+
+  if (isRight) state.score++;
+  else state.wrong.push({
+    n: state.i + 1,
+    q: q.q,
+    correct: q.a.map(i => LETTERS[i] + ". " + q.opts[i]),
+    chosen: chosen.length ? chosen.map(i => LETTERS[i] + ". " + q.opts[i]) : ["Aucune réponse"]
+  });
+
+  const correctLetters = q.a.map(i => LETTERS[i]).join(", ");
+  el.feedback.hidden = false;
+  el.feedback.className = "feedback " + (isRight ? "ok" : "ko");
+  el.feedback.innerHTML = `
+    <span class="ic">${isRight ? "✅" : "❌"}</span>
+    <div>
+      <b>${isRight ? "Sélection exacte — bien joué" : "Sélection incorrecte"}</b>
+      <div class="ansline">Bonne(s) réponse(s) : <span>${correctLetters}</span></div>
+      <div class="exp">${q.exp}</div>
+    </div>`;
+
+  el.mainBtn.disabled = false;
+  el.mainBtn.textContent = (state.i === QUESTIONS.length - 1) ? "Voir mon score 🏁" : "Question suivante →";
+  updateProgress();
+}
+
+function updateProgress(){
+  const done = state.answered ? state.i + 1 : state.i;
+  el.fill.style.width = (done / QUESTIONS.length * 100) + "%";
+  el.counter.textContent = `Question ${state.i + 1} / ${QUESTIONS.length}`;
+  el.scoreLive.textContent = `Score : ${state.score} / ${done}`;
+}
+
+function next(){
+  if (state.i < QUESTIONS.length - 1){
+    state.i++;
+    renderQuestion();
+    window.scrollTo({ top:0, behavior:"smooth" });
+  } else {
+    showResult();
+  }
+}
+
+/* ---------- Résultat + meilleur score ---------- */
+function saveBest(){
+  const pct = Math.round(state.score / QUESTIONS.length * 100);
+  const prev = (() => {
+    try { return JSON.parse(localStorage.getItem("qcmv-best-" + QUIZ.id) || "null"); }
+    catch(e){ return null; }
+  })();
+  const isBetter = !prev || (pct > prev.pct) || (pct === prev.pct && state.score > (prev.score || 0));
+  if (isBetter){
+    const rec = { pct, score: state.score, total: QUESTIONS.length, date: new Date().toISOString().slice(0,10) };
+    try { localStorage.setItem("qcmv-best-" + QUIZ.id, JSON.stringify(rec)); } catch(e){}
+  }
+  return isBetter;
+}
+
+function showResult(){
+  el.card.hidden = true;
+  el.resultCard.hidden = false;
+  el.fill.style.width = "100%";
+
+  const total = QUESTIONS.length;
+  const pct = Math.round(state.score / total * 100);
+  el.pct.textContent = pct + "%";
+  el.ring.style.background = `conic-gradient(#0d9488 0% ${pct}%, #e2e8f0 ${pct}% 100%)`;
+
+  const newBest = saveBest();
+  el.newBest.hidden = !newBest;
+
+  let title, sub;
+  if (pct >= 90){ title = "Excellent niveau 🏆"; sub = `${state.score}/${total} — maîtrise solide du sujet.`; }
+  else if (pct >= 75){ title = "Très bien 👏"; sub = `${state.score}/${total} — quelques détails à consolider.`; }
+  else if (pct >= 50){ title = "À consolider 📚"; sub = `${state.score}/${total} — reprendre les points ci-dessous.`; }
+  else { title = "Insuffisant ⚠️"; sub = `${state.score}/${total} — une reprise du cours est nécessaire.`; }
+  el.resultTitle.textContent = title;
+  el.resultSub.textContent = sub;
+
+  if (state.wrong.length === 0){
+    el.recap.innerHTML = `<h3>Récapitulatif</h3>
+      <div class="recap-item" style="border-left-color:#16a34a">
+        <div class="rq">Aucune erreur — sans faute ! 🎉</div>
+      </div>`;
+  } else {
+    el.recap.innerHTML = `<h3>Questions à revoir (${state.wrong.length})</h3>` +
+      state.wrong.map(w => `
+        <div class="recap-item">
+          <div class="rq">Q${w.n}. ${w.q}</div>
+          <div class="ra">✔ ${w.correct.join(" · ")}</div>
+          <div class="rb">Votre sélection : ${w.chosen.join(" · ")}</div>
+        </div>`).join("");
+  }
+
+  updateProgress();
+  window.scrollTo({ top:0, behavior:"smooth" });
+}
+
+function restart(){
+  applyOrder();
+  state.i = 0; state.score = 0; state.answered = false;
+  state.selected = new Set(); state.wrong = [];
+  el.resultCard.hidden = true;
+  el.card.hidden = false;
+  renderQuestion();
+  window.scrollTo({ top:0, behavior:"smooth" });
+}
+
+document.getElementById("mainBtn").addEventListener("click", () => {
+  if (!state.answered) validate();
+  else next();
+});
+document.getElementById("restartBtn").addEventListener("click", restart);
+
+/* Clavier : 1–n = cocher/décocher ; Entrée = valider puis suivant */
+document.addEventListener("keydown", (e) => {
+  if (!el.card || el.card.hidden || !QUESTIONS[state.i]) return;
+  const n = parseInt(e.key, 10);
+  if (n >= 1 && n <= QUESTIONS[state.i].opts.length && !state.answered){
+    const btn = el.options.children[n - 1];
+    if (btn) btn.click();
+  }
+  if (e.key === "Enter"){
+    if (!el.mainBtn.disabled) el.mainBtn.click();
+  }
+});
+
+boot();
+</script>
+</body>
+</html>
