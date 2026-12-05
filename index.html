@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>QCM Virologie — Révision interactive en 5 thèmes</title>
-<meta name="description" content="QCM interactifs de virologie : CMV congénital, infections cutanées, respiratoires, SNC et gastro-entérites virales. Réponses multiples, feedback immédiat et explications détaillées."/>
+<title>QCM Virologie — Révision interactive en 8 thèmes</title>
+<meta name="description" content="QCM interactifs de virologie : hépatites virales, infections materno-fœtales, cutanées, respiratoires, SNC, diagnostic & gastro-entérites, oncovirologie et zoonoses. Réponses multiples, propositions mélangées à chaque session, feedback immédiat."/>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧬</text></svg>"/>
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
@@ -191,7 +191,7 @@
 <header class="wrap hero">
   <span class="kicker">● Révision médicale interactive</span>
   <h1>Testez vos connaissances en <span class="grad">virologie médicale</span></h1>
-  <p>Cinq thèmes de QCM à réponses multiples : feedback immédiat, explications détaillées et notation exacte, comme à l’examen.</p>
+  <p>Huit thèmes de QCM à réponses multiples : propositions mélangées à chaque session, feedback immédiat et notation exacte, comme à l’examen.</p>
   <div class="stats">
     <span class="stat"><b id="statTopics">5</b> thèmes</span>
     <span class="stat"><b id="statCount">—</b> questions</span>
@@ -231,6 +231,11 @@
         <p>Après validation, les bonnes réponses s’affichent avec une explication détaillée et les références du cours.</p>
       </div>
       <div class="feat">
+        <div class="fi">🔤</div>
+        <b>Propositions mélangées</b>
+        <p>L’ordre des propositions change <strong>aléatoirement à chaque session</strong> : impossible de mémoriser les lettres, seule la connaissance compte. Désactivable en un clic.</p>
+      </div>
+      <div class="feat">
         <div class="fi">⌨️</div>
         <b>Navigation clavier</b>
         <p>Cochez avec les touches <kbd>1</kbd>–<kbd>5</kbd>, validez et passez à la question suivante avec <kbd>Entrée</kbd>.</p>
@@ -245,7 +250,7 @@
 
   <footer>
     <b>Sources des QCM</b> —
-    cCMV (ECCI 2024 / HAS 2026) · Diagnostic anténatal des infections virales · Infections virales néonatales · Herpesviridae · Poxviridae · Adénovirus · Éruptions morbilliformes · Orthomyxovirus · Paramyxoviridae · Surveillance de la grippe (IPA/INSP) · Infections virales du SNC (2025–2026) · Encéphalites chroniques virales · Culture cellulaire en virologie · Diagnostic VIH (Algérie/OMS) · Sérologie en virologie · Infections gastro-entériques virales.<br>
+    Fiches Hépatites virales A/B/C/D/E · cCMV (ECCI 2024 / HAS) · Diagnostic anténatal · Infections néonatales · Herpesviridae · Poxviridae · Adénovirus · Éruptions morbilliformes · Orthomyxovirus · Paramyxoviridae · Surveillance de la grippe (IPA/INSP) · Infections virales du SNC (2025–2026) · Culture cellulaire · Diagnostic VIH (Algérie/OMS) · Sérologie · GEA virales · Fiches DEMS (Polyomaviridae, Papillomaviridae, Parvoviridae, Retroviridae) · Oncogenèse virale (2025–2026) · Zoonoses virales &amp; Arbovirus · One Health.<br>
     Site de révision — les questions sont en français. Vos scores sont stockés uniquement dans votre navigateur.
   </footer>
 </main>
@@ -254,11 +259,14 @@
 <script>
 const EXAM_COUNT = 40;
 const ACCENTS = {
+  hepatites:     {acc:"linear-gradient(135deg,#d97706,#f59e0b)", accBg:"#fef3c7", accBr:"#fde68a", accTx:"#92400e"},
   imfv:          {acc:"linear-gradient(135deg,#0d9488,#4338ca)", accBg:"#ccfbf1", accBr:"#99f6e4", accTx:"#0f766e"},
   cutanees:      {acc:"linear-gradient(135deg,#e11d48,#f59e0b)", accBg:"#ffe4e6", accBr:"#fecdd3", accTx:"#be123c"},
   respiratoires: {acc:"linear-gradient(135deg,#0284c7,#06b6d4)", accBg:"#e0f2fe", accBr:"#bae6fd", accTx:"#0369a1"},
   snc:           {acc:"linear-gradient(135deg,#7c3aed,#d946ef)", accBg:"#f3e8ff", accBr:"#e9d5ff", accTx:"#7e22ce"},
   gastro:        {acc:"linear-gradient(135deg,#65a30d,#059669)", accBg:"#ecfccb", accBr:"#d9f99d", accTx:"#3f6212"},
+  onco:          {acc:"linear-gradient(135deg,#6d28d9,#8b5cf6)", accBg:"#ede9fe", accBr:"#ddd6fe", accTx:"#5b21b6"},
+  zoonoses:      {acc:"linear-gradient(135deg,#16a34a,#84cc16)", accBg:"#dcfce7", accBr:"#bbf7d0", accTx:"#166534"},
   exam:          {acc:"linear-gradient(135deg,#8b5cf6,#ec4899)", accBg:"#ede9fe", accBr:"#ddd6fe", accTx:"#6d28d9"}
 };
 
@@ -285,7 +293,7 @@ function cardHTML(t, isExam, totalCount){
       (t.themes.length > 4 ? `<span class="chip more">+${t.themes.length - 4}</span>` : "");
   const best = getBest(t.id);
   const sub = isExam
-    ? `Un mélange aléatoire de ${EXAM_COUNT} questions issues des 5 thèmes — le vrai test avant l’examen.`
+    ? `Un mélange aléatoire de ${EXAM_COUNT} questions issues des ${manifest.length} thèmes — le vrai test avant l’examen.`
     : t.subtitle;
   return `<a class="qcard ${isExam ? "exam" : ""}" ${style} href="quiz.html?q=${t.id}">
     <span class="ic">${t.icon}</span>
