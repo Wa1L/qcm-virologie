@@ -1,6 +1,22 @@
 /* Manifeste des thèmes de QCM — généré automatiquement. */
 window.QUIZ_MANIFEST = [
  {
+  "id": "hepatites",
+  "title": "Hépatites virales",
+  "subtitle": "VHA · VHB · VHC · VHD · VHE — systématique, diagnostic, épidémiologie, traitement",
+  "icon": "🩺",
+  "count": 75,
+  "themes": [
+   "Caractéristiques virologiques",
+   "Épidémiologie",
+   "Physiopathologie",
+   "Diagnostic",
+   "Clinique",
+   "Traitement",
+   "Étiologies syndromiques"
+  ]
+ },
+ {
   "id": "imfv",
   "title": "Infections virales materno-fœtales",
   "subtitle": "CMV congénital · Diagnostic anténatal · Infections néonatales",
@@ -55,7 +71,7 @@ window.QUIZ_MANIFEST = [
  {
   "id": "snc",
   "title": "Infections virales du SNC",
-  "subtitle": "Méningites · Encéphalites · Encéphalites chroniques virales",
+  "subtitle": "Méningites · Encéphalites · Arbovirus neurotropes · Encéphalites chroniques",
   "icon": "🧠",
   "count": 74,
   "themes": [
@@ -104,8 +120,8 @@ window.QUIZ_MANIFEST = [
  },
  {
   "id": "gastro",
-  "title": "Virus des gastro-entérites",
-  "subtitle": "Culture cellulaire · VIH · Sérologie · GEA virales",
+  "title": "Diagnostic virologique & GEA",
+  "subtitle": "Culture cellulaire · VIH (OMS/Algérie) · Sérologie · Gastro-entérites virales",
   "icon": "🧫",
   "count": 49,
   "themes": [
@@ -113,6 +129,42 @@ window.QUIZ_MANIFEST = [
    "VIH",
    "Sérologie",
    "GEA"
+  ]
+ },
+ {
+  "id": "onco",
+  "title": "Oncovirologie & oncogenèse virale",
+  "subtitle": "Polyomaviridae · HPV · Parvovirus B19 · Retroviridae · VHB/VHC/EBV/HHV-8/MCPyV",
+  "icon": "🧫",
+  "count": 55,
+  "themes": [
+   "Caractéristiques virales",
+   "Physiopathologie",
+   "Diagnostic virologique",
+   "Clinique",
+   "Traitement et prévention",
+   "Étiologies syndromiques",
+   "Épidémiologie"
+  ]
+ },
+ {
+  "id": "zoonoses",
+  "title": "Zoonoses, arboviroses & One Health",
+  "subtitle": "Zoonoses virales émergentes · Arbovirus · One Health",
+  "icon": "🌍",
+  "count": 70,
+  "themes": [
+   "Zoonoses",
+   "Virologie",
+   "Arbovirus",
+   "Épidémiologie",
+   "One Health",
+   "Physiopathologie",
+   "Clinique",
+   "Diagnostic",
+   "Traitement",
+   "Prévention",
+   "Synthèse"
   ]
  }
 ];
