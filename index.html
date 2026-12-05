@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>QCM Virologie — Révision interactive en 5 thèmes</title>
+<meta name="description" content="QCM interactifs de virologie : CMV congénital, infections cutanées, respiratoires, SNC et gastro-entérites virales. Réponses multiples, feedback immédiat et explications détaillées."/>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧬</text></svg>"/>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --ink:#0f172a; --muted:#64748b; --line:#e2e8f0;
+    --teal:#0d9488; --teal-dark:#0f766e; --indigo:#4f46e5; --indigo-dark:#4338ca;
+  }
+  html{scroll-behavior:smooth}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:
+      radial-gradient(1000px 560px at 10% -12%, #ccfbf1 0%, transparent 60%),
+      radial-gradient(900px 520px at 96% -6%, #e0e7ff 0%, transparent 55%),
+      #f1f5f9;
+    color:var(--ink); min-height:100vh; line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+
+  /* ---------- Top nav ---------- */
+  .nav{
+    position:sticky;top:0;z-index:50;
+    background:rgba(241,245,249,.82);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+    border-bottom:1px solid rgba(226,232,240,.9);
+  }
+  .nav-in{display:flex;align-items:center;gap:14px;height:62px}
+  .brand{display:flex;align-items:center;gap:11px;text-decoration:none;color:var(--ink)}
+  .brand .logo{
+    width:38px;height:38px;border-radius:11px;display:grid;place-items:center;font-size:19px;
+    background:linear-gradient(135deg,var(--teal),var(--indigo-dark));color:#fff;
+    box-shadow:0 8px 18px -8px rgba(67,56,202,.55);
+  }
+  .brand b{font-size:.98rem;font-weight:800;letter-spacing:-.2px}
+  .brand small{display:block;font-size:.7rem;color:var(--muted);font-weight:600;margin-top:-2px}
+  .nav-right{margin-left:auto;display:flex;align-items:center;gap:9px}
+  .pill{
+    background:#fff;border:1px solid var(--line);border-radius:999px;
+    padding:6px 13px;font-size:.74rem;font-weight:700;color:#334155;white-space:nowrap;
+  }
+  .pill.hot{background:linear-gradient(120deg,var(--teal),var(--indigo-dark));color:#fff;border:none;box-shadow:0 8px 18px -10px rgba(67,56,202,.6)}
+  .nav a.gh{
+    width:34px;height:34px;border-radius:10px;display:grid;place-items:center;
+    background:#fff;border:1px solid var(--line);color:#334155;text-decoration:none;
+  }
+  .nav a.gh:hover{background:#f8fafc}
+
+  /* ---------- Hero ---------- */
+  .hero{text-align:center;padding:62px 0 40px}
+  .hero .kicker{
+    display:inline-flex;align-items:center;gap:8px;font-size:.74rem;font-weight:800;
+    letter-spacing:1.2px;text-transform:uppercase;color:var(--teal-dark);
+    background:#ccfbf1;border:1px solid #99f6e4;border-radius:999px;padding:7px 15px;margin-bottom:18px;
+  }
+  .hero h1{
+    font-size:clamp(1.9rem,4.6vw,3.1rem);font-weight:850;letter-spacing:-1.2px;line-height:1.12;
+    max-width:760px;margin:0 auto 14px;
+  }
+  .hero h1 .grad{
+    background:linear-gradient(100deg,#0d9488 10%,#4f46e5 90%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .hero p{color:var(--muted);font-size:1.02rem;max-width:620px;margin:0 auto 24px}
+  .stats{display:flex;justify-content:center;flex-wrap:wrap;gap:10px}
+  .stat{
+    background:#fff;border:1px solid var(--line);border-radius:14px;padding:9px 18px;
+    font-size:.85rem;font-weight:700;color:#334155;box-shadow:0 10px 24px -18px rgba(15,23,42,.3);
+  }
+  .stat b{color:var(--indigo-dark)}
+  .hero-cta{margin-top:26px}
+  .btn{
+    display:inline-flex;align-items:center;gap:8px;text-decoration:none;cursor:pointer;
+    font-family:inherit;font-size:.92rem;font-weight:750;letter-spacing:.2px;
+    border:none;border-radius:13px;padding:13px 24px;transition:all .16s;
+  }
+  .btn-primary{
+    background:linear-gradient(120deg,#0d9488,#4338ca);color:#fff;
+    box-shadow:0 14px 28px -12px rgba(67,56,202,.75);
+  }
+  .btn-primary:hover{filter:brightness(1.07);transform:translateY(-1px)}
+
+  /* ---------- Sections ---------- */
+  section{padding:26px 0}
+  .sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:18px}
+  .sec-head h2{font-size:1.3rem;font-weight:820;letter-spacing:-.4px}
+  .sec-head span{font-size:.82rem;color:var(--muted);font-weight:600}
+
+  /* ---------- Cards grid ---------- */
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+  .qcard{
+    position:relative;display:flex;flex-direction:column;gap:12px;
+    background:#fff;border:1px solid rgba(226,232,240,.9);border-radius:20px;padding:22px;
+    box-shadow:0 18px 40px -26px rgba(15,23,42,.35);
+    text-decoration:none;color:var(--ink);transition:transform .18s,box-shadow .18s;
+    overflow:hidden;
+  }
+  .qcard::before{content:"";position:absolute;inset:0 0 auto 0;height:4px;background:var(--acc)}
+  .qcard:hover{transform:translateY(-4px);box-shadow:0 26px 48px -24px rgba(15,23,42,.42)}
+  .qcard .ic{
+    width:50px;height:50px;border-radius:14px;display:grid;place-items:center;font-size:24px;
+    background:var(--acc);color:#fff;box-shadow:0 10px 20px -10px rgba(15,23,42,.45);
+  }
+  .qcard h3{font-size:1.04rem;font-weight:800;letter-spacing:-.3px;line-height:1.3}
+  .qcard .sub{font-size:.8rem;color:var(--muted);font-weight:600;line-height:1.45}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chip{
+    font-size:.66rem;font-weight:800;letter-spacing:.4px;text-transform:uppercase;
+    padding:4px 9px;border-radius:999px;background:#f1f5f9;border:1px solid var(--line);color:#475569;
+  }
+  .chip.count{background:var(--acc-bg);border-color:var(--acc-br);color:var(--acc-tx)}
+  .chip.more{background:transparent;border-style:dashed}
+  .best{
+    display:flex;align-items:center;gap:7px;font-size:.78rem;font-weight:700;color:var(--teal-dark);
+  }
+  .best .dot{width:7px;height:7px;border-radius:50%;background:#16a34a;flex:0 0 auto}
+  .best .bar{flex:1;height:6px;background:#e2e8f0;border-radius:99px;overflow:hidden}
+  .best .bar i{display:block;height:100%;background:linear-gradient(90deg,#0d9488,#4f46e5);border-radius:99px}
+  .go{
+    margin-top:auto;display:flex;align-items:center;justify-content:space-between;
+    font-size:.86rem;font-weight:800;color:var(--indigo-dark);padding-top:4px;
+  }
+  .go .arrow{transition:transform .18s}
+  .qcard:hover .go .arrow{transform:translateX(4px)}
+
+  /* Exam card */
+  .qcard.exam{
+    grid-column:1/-1;
+    background:linear-gradient(115deg,#1e1b4b 0%,#312e81 55%,#312e81 100%);
+    border:none;color:#fff;
+  }
+  .qcard.exam::before{background:linear-gradient(90deg,#a78bfa,#22d3ee,#34d399)}
+  .qcard.exam h3{color:#fff}
+  .qcard.exam .sub{color:#c7d2fe}
+  .qcard.exam .ic{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);box-shadow:none}
+  .qcard.exam .chip{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.28);color:#e0e7ff}
+  .qcard.exam .chip.count{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.3);color:#fff}
+  .qcard.exam .go{color:#c4b5fd}
+  .qcard.exam .best{color:#a5f3fc}
+
+  /* ---------- How it works ---------- */
+  .feat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+  .feat{
+    background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;
+    box-shadow:0 14px 30px -24px rgba(15,23,42,.3);
+  }
+  .feat .fi{font-size:1.35rem;margin-bottom:9px}
+  .feat b{display:block;font-size:.9rem;font-weight:800;margin-bottom:4px;letter-spacing:-.2px}
+  .feat p{font-size:.8rem;color:var(--muted);line-height:1.5}
+  kbd{
+    font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.72rem;
+    background:#f1f5f9;border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:1px 6px;
+  }
+
+  /* ---------- Footer ---------- */
+  footer{
+    border-top:1px solid var(--line);margin-top:30px;padding:26px 0 40px;
+    font-size:.8rem;color:var(--muted);line-height:1.7;
+  }
+  footer b{color:#334155}
+  [hidden]{display:none !important}
+  @media (max-width:560px){
+    .hero{padding:44px 0 30px}
+    .nav-in{height:56px}
+    .brand small{display:none}
+  }
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="./">
+      <span class="logo">🧬</span>
+      <span><b>QCM Virologie</b><small>Révision interactive</small></span>
+    </a>
+    <div class="nav-right">
+      <span class="pill hot" id="navTotal">— QCM</span>
+      <a class="gh" id="ghLink" href="#" title="Code source sur GitHub" hidden>
+        <svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+      </a>
+    </div>
+  </div>
+</nav>
+
+<header class="wrap hero">
+  <span class="kicker">● Révision médicale interactive</span>
+  <h1>Testez vos connaissances en <span class="grad">virologie médicale</span></h1>
+  <p>Cinq thèmes de QCM à réponses multiples : feedback immédiat, explications détaillées et notation exacte, comme à l’examen.</p>
+  <div class="stats">
+    <span class="stat"><b id="statTopics">5</b> thèmes</span>
+    <span class="stat"><b id="statCount">—</b> questions</span>
+    <span class="stat"><b>100&nbsp;%</b> gratuit</span>
+    <span class="stat"><b>Aucune</b> inscription</span>
+  </div>
+  <div class="hero-cta">
+    <a class="btn btn-primary" href="#thèmes">Commencer la révision ↓</a>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section id="thèmes">
+    <div class="sec-head">
+      <h2>Choisissez un thème</h2>
+      <span>Chaque QCM est corrigé au fil des questions</span>
+    </div>
+    <div class="grid" id="topicsGrid">
+      <!-- cards injected by script -->
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <h2>Comment ça marche</h2>
+    </div>
+    <div class="feat-grid">
+      <div class="feat">
+        <div class="fi">☑️</div>
+        <b>Réponses multiples</b>
+        <p>Sélectionnez une ou plusieurs propositions. Une question n’est juste que si votre sélection correspond <strong>exactement</strong> à l’ensemble des bonnes réponses.</p>
+      </div>
+      <div class="feat">
+        <div class="fi">💡</div>
+        <b>Feedback immédiat</b>
+        <p>Après validation, les bonnes réponses s’affichent avec une explication détaillée et les références du cours.</p>
+      </div>
+      <div class="feat">
+        <div class="fi">⌨️</div>
+        <b>Navigation clavier</b>
+        <p>Cochez avec les touches <kbd>1</kbd>–<kbd>5</kbd>, validez et passez à la question suivante avec <kbd>Entrée</kbd>.</p>
+      </div>
+      <div class="feat">
+        <div class="fi">📈</div>
+        <b>Suivi des progrès</b>
+        <p>Votre meilleur score est mémorisé localement pour chaque thème : relevez le défi jusqu’à sans-faute&nbsp;!</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <b>Sources des QCM</b> —
+    cCMV (ECCI 2024 / HAS 2026) · Diagnostic anténatal des infections virales · Infections virales néonatales · Herpesviridae · Poxviridae · Adénovirus · Éruptions morbilliformes · Orthomyxovirus · Paramyxoviridae · Surveillance de la grippe (IPA/INSP) · Infections virales du SNC (2025–2026) · Encéphalites chroniques virales · Culture cellulaire en virologie · Diagnostic VIH (Algérie/OMS) · Sérologie en virologie · Infections gastro-entériques virales.<br>
+    Site de révision — les questions sont en français. Vos scores sont stockés uniquement dans votre navigateur.
+  </footer>
+</main>
+
+<script src="data/manifest.js"></script>
+<script>
+const EXAM_COUNT = 40;
+const ACCENTS = {
+  imfv:          {acc:"linear-gradient(135deg,#0d9488,#4338ca)", accBg:"#ccfbf1", accBr:"#99f6e4", accTx:"#0f766e"},
+  cutanees:      {acc:"linear-gradient(135deg,#e11d48,#f59e0b)", accBg:"#ffe4e6", accBr:"#fecdd3", accTx:"#be123c"},
+  respiratoires: {acc:"linear-gradient(135deg,#0284c7,#06b6d4)", accBg:"#e0f2fe", accBr:"#bae6fd", accTx:"#0369a1"},
+  snc:           {acc:"linear-gradient(135deg,#7c3aed,#d946ef)", accBg:"#f3e8ff", accBr:"#e9d5ff", accTx:"#7e22ce"},
+  gastro:        {acc:"linear-gradient(135deg,#65a30d,#059669)", accBg:"#ecfccb", accBr:"#d9f99d", accTx:"#3f6212"},
+  exam:          {acc:"linear-gradient(135deg,#8b5cf6,#ec4899)", accBg:"#ede9fe", accBr:"#ddd6fe", accTx:"#6d28d9"}
+};
+
+function bestKey(id){ return "qcmv-best-" + id; }
+function getBest(id){
+  try{ return JSON.parse(localStorage.getItem(bestKey(id)) || "null"); }catch(e){ return null; }
+}
+
+function bestRow(b){
+  return `<div class="best"><span class="dot"></span>Meilleur score&nbsp;: <b>${b.pct}&nbsp;%</b>
+    <span class="bar"><i style="width:${b.pct}%"></i></span></div>`;
+}
+
+function cardHTML(t, isExam, totalCount){
+  const a = ACCENTS[t.id];
+  const style = isExam
+    ? ""
+    : `style="--acc:${a.acc};--acc-bg:${a.accBg};--acc-br:${a.accBr};--acc-tx:${a.accTx}"`;
+  const chips = isExam
+    ? `<span class="chip count">${EXAM_COUNT} QCM tirés au sort</span>` +
+      t.themes.map(th => `<span class="chip">${th}</span>`).join("")
+    : `<span class="chip count">${t.count} QCM</span>` +
+      t.themes.slice(0, 4).map(th => `<span class="chip">${th}</span>`).join("") +
+      (t.themes.length > 4 ? `<span class="chip more">+${t.themes.length - 4}</span>` : "");
+  const best = getBest(t.id);
+  const sub = isExam
+    ? `Un mélange aléatoire de ${EXAM_COUNT} questions issues des 5 thèmes — le vrai test avant l’examen.`
+    : t.subtitle;
+  return `<a class="qcard ${isExam ? "exam" : ""}" ${style} href="quiz.html?q=${t.id}">
+    <span class="ic">${t.icon}</span>
+    <h3>${t.title}</h3>
+    <p class="sub">${sub}</p>
+    <div class="chips">${chips}</div>
+    ${best && best.total ? bestRow(best) : ""}
+    <span class="go">Commencer <span class="arrow">→</span></span>
+  </a>`;
+}
+
+const manifest = window.QUIZ_MANIFEST;
+const total = manifest.reduce((s, t) => s + t.count, 0);
+
+document.getElementById("statCount").textContent = total;
+document.getElementById("navTotal").textContent = total + " QCM";
+document.getElementById("statTopics").textContent = manifest.length;
+
+const grid = document.getElementById("topicsGrid");
+grid.innerHTML = manifest.map(t => cardHTML(t, false)) .join("") +
+  cardHTML(
+    { id: "exam", title: "Examen blanc", icon: "🎯",
+      themes: manifest.map(t => t.title) },
+    true, total
+  );
+</script>
+</body>
+</html>
