@@ -133,6 +133,19 @@
   .feedback.ok{background:#ecfdf5;border-color:#bbf7d0;color:#065f46}
   .feedback.ko{background:#fef2f2;border-color:#fecaca;color:#991b1b}
   .feedback .exp{color:#334155;margin-top:5px;font-size:.85rem}
+  .feedback .exp .yes{color:#15803d;font-weight:600}
+  .feedback .exp .no{color:#b91c1c;font-weight:600}
+  .feedback .exp .expline{display:block;margin:0 0 7px;line-height:1.55}
+  .feedback .exp .expline.yes{color:#15803d}
+  .feedback .exp .expline.no{color:#b91c1c}
+  .feedback .exp hr{border:0;border-top:1px dashed #cbd5e1;margin:8px 0}
+  .feedback .comm{margin-top:10px;padding:11px 13px;border:1px solid #c7d2fe;background:#f5f3ff;border-radius:10px;font-size:.83rem;line-height:1.55;color:#312e81}
+  .feedback .comm p{margin:6px 0}
+  .feedback .comm ul{margin:6px 0;padding-left:18px}
+  .feedback .comm li{margin:3px 0}
+  .feedback .comm table{width:100%;border-collapse:collapse;margin:8px 0;font-size:.8rem}
+  .feedback .comm th,.feedback .comm td{border:1px solid #cbd5e1;padding:4px 7px;background:#fff}
+  .feedback .srcline{margin-top:8px;font-size:.74rem;color:#64748b;border-top:1px dashed #e2e8f0;padding-top:7px}
   .feedback .ansline{margin-top:6px;font-size:.85rem;color:#0f172a}
   .feedback .ansline span{font-weight:800;color:#0f766e}
 
@@ -195,7 +208,8 @@
 
   <div class="nav">
     <a class="back" href="./">← Accueil</a>
-    <button class="toggle" id="shuffleBtn" type="button" title="Mélanger l’ordre des questions">🔀 Mélanger : non</button>
+    <button class="toggle" id="shuffleBtn" type="button" title="Mélanger l’ordre des questions">🔀 Questions : ordre original</button>
+    <button class="toggle" id="optShuffleBtn" type="button" title="Mélanger l’ordre des propositions — nouveau tirage à chaque session">🔤 Propositions : mélangées</button>
   </div>
 
   <header class="topbar">
@@ -212,7 +226,8 @@
   </header>
 
   <div class="controls" id="controls" hidden>
-    <button class="toggle" id="shuffleBtn2" type="button">🔀 Mélanger : non</button>
+    <button class="toggle" id="shuffleBtn2" type="button">🔀 Questions : ordre original</button>
+    <button class="toggle" id="optShuffleBtn2" type="button">🔤 Propositions : mélangées</button>
     <span class="spacer"></span>
   </div>
 
@@ -304,6 +319,17 @@ function sameSet(a, b){
   return sa.every((v,i)=>v===sb[i]);
 }
 
+/* Décompression native de la banque de questions (deflate + base64). */
+async function unpack(qz){
+  if (!qz || !qz.packed) return qz;
+  if (typeof DecompressionStream === "undefined")
+    throw new Error("navigateur trop ancien (DecompressionStream indisponible) — utilisez un navigateur récent");
+  const bin = Uint8Array.from(atob(qz.packed), c => c.charCodeAt(0));
+  const txt = await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream("deflate"))).text();
+  const data = JSON.parse(txt);
+  return Object.assign({}, qz, { questions: data.questions });
+}
+
 let QUIZ = null;      // {id,title,subtitle,icon,source,questions}
 let QUESTIONS = [];   // ordre courant (éventuellement mélangé)
 
@@ -318,7 +344,7 @@ async function boot(){
       await Promise.all(manifest.map(t => loadScript("data/" + t.id + ".js")));
       const all = [];
       for (const t of manifest){
-        const qz = (window.QUIZZES || {})[t.id];
+        const qz = await unpack((window.QUIZZES || {})[t.id]);
         if (!qz) continue;
         for (const q of qz.questions) all.push({ ...q, cat: t.icon + " " + q.cat });
       }
@@ -328,12 +354,12 @@ async function boot(){
         title: "Examen blanc",
         subtitle: "Mélange aléatoire de questions de tous les thèmes",
         icon: "🎯",
-        source: "Questions tirées au sort parmi les 5 thèmes du site.",
+        source: "Questions tirées au sort parmi les " + manifest.length + " thèmes du site.",
         questions: picked
       };
     } else {
       await loadScript("data/" + quizId + ".js");
-      QUIZ = (window.QUIZZES || {})[quizId];
+      QUIZ = await unpack((window.QUIZZES || {})[quizId]);
       if (!QUIZ){ location.replace("./"); return; }
     }
   }catch(e){
@@ -344,8 +370,23 @@ async function boot(){
   initQuiz();
 }
 
+/* ---------- Mélange des propositions (nouveau tirage à chaque session) ---------- */
+function shuffleOpts(q){
+  const n = q.opts.length;
+  const perm = shuffleArr([...Array(n).keys()]); // perm[nouvel index] = ancien index
+  const pos = [...Array(n).keys()];              // pos[ancien index] = nouvel index
+  perm.forEach((oldIdx, newIdx) => { pos[oldIdx] = newIdx; });
+  const out = { ...q, opts: perm.map(o => q.opts[o]), a: (q.a || []).map(o => pos[o]) };
+  if (Array.isArray(q.exp))
+    out.exp = q.exp.map(e => ({ ...e, i: pos[e.i] })).sort((x, y) => x.i - y.i);
+  return out;
+}
+
 function applyOrder(){
-  QUESTIONS = state.shuffle ? shuffleArr(QUIZ.questions) : [...QUIZ.questions];
+  let base = [...QUIZ.questions];
+  if (state.shuffle) base = shuffleArr(base);
+  if (state.shufOpts) base = base.map(shuffleOpts);
+  QUESTIONS = base;
 }
 
 /* ---------- État + éléments ---------- */
@@ -392,36 +433,66 @@ function initQuiz(){
   el.card.hidden = false;
   el.resultCard.hidden = true;
 
-  state = { i:0, score:0, answered:false, selected:new Set(), wrong:[], shuffle:false };
+  const prefs = loadPrefs();
+  state = { i:0, score:0, answered:false, selected:new Set(), wrong:[], shuffle:prefs.shufQ, shufOpts:prefs.shufO };
   applyOrder();
   syncShuffleButtons();
 
   renderQuestion();
 }
 
-let state = { i:0, score:0, answered:false, selected:new Set(), wrong:[], shuffle:false };
+let state = { i:0, score:0, answered:false, selected:new Set(), wrong:[], shuffle:false, shufOpts:true };
 
-/* ---------- Shuffle toggle ---------- */
-function syncShuffleButtons(){
-  const label = "🔀 Mélanger : " + (state.shuffle ? "oui" : "non");
-  document.getElementById("shuffleBtn").classList.toggle("on", state.shuffle);
-  document.getElementById("shuffleBtn").textContent = label;
-  document.getElementById("shuffleBtn2").classList.toggle("on", state.shuffle);
-  document.getElementById("shuffleBtn2").textContent = label;
+/* ---------- Préférences persistées ---------- */
+function loadPrefs(){
+  try{
+    const p = JSON.parse(localStorage.getItem("qcmv-prefs") || "{}");
+    return { shufQ: !!p.shufQ, shufO: p.shufO !== false };
+  }catch(e){ return { shufQ:false, shufO:true }; }
 }
-function toggleShuffle(){
-  state.shuffle = !state.shuffle;
-  applyOrder();
+function savePrefs(){
+  try{ localStorage.setItem("qcmv-prefs", JSON.stringify({ shufQ: state.shuffle, shufO: state.shufOpts })); }catch(e){}
+}
+
+/* ---------- Toggles de mélange ---------- */
+function syncShuffleButtons(){
+  const qLabel = "🔀 Questions : " + (state.shuffle ? "mélangées" : "ordre original");
+  const oLabel = "🔤 Propositions : " + (state.shufOpts ? "mélangées" : "ordre original");
+  [["shuffleBtn", state.shuffle, qLabel], ["shuffleBtn2", state.shuffle, qLabel],
+   ["optShuffleBtn", state.shufOpts, oLabel], ["optShuffleBtn2", state.shufOpts, oLabel]]
+  .forEach(([id, on, label]) => {
+    const b = document.getElementById(id);
+    b.classList.toggle("on", on);
+    b.textContent = label;
+  });
+}
+function resetSession(){
   state.i = 0; state.score = 0; state.answered = false;
   state.selected = new Set(); state.wrong = [];
   el.resultCard.hidden = true;
   el.card.hidden = false;
-  syncShuffleButtons();
   renderQuestion();
   window.scrollTo({ top:0, behavior:"smooth" });
 }
+function toggleShuffle(){
+  state.shuffle = !state.shuffle;
+  savePrefs();
+  applyOrder();
+  syncShuffleButtons();
+  resetSession();
+}
+function toggleOptShuffle(){
+  state.shufOpts = !state.shufOpts;
+  savePrefs();
+  applyOrder();
+  syncShuffleButtons();
+  resetSession();
+}
 ["shuffleBtn","shuffleBtn2"].forEach(id =>
   document.getElementById(id).addEventListener("click", toggleShuffle)
+);
+["optShuffleBtn","optShuffleBtn2"].forEach(id =>
+  document.getElementById(id).addEventListener("click", toggleOptShuffle)
 );
 
 /* ---------- Rendu ---------- */
@@ -490,6 +561,13 @@ function validate(){
   });
 
   const correctLetters = q.a.map(i => LETTERS[i]).join(", ");
+  const expHtml = Array.isArray(q.exp)
+    ? q.exp.map(e => `<span class="expline ${e.correct ? "yes" : "no"}"><b>${LETTERS[e.i]}.</b> ${e.text}</span>`).join("")
+    : (q.exp || "");
+  const commHtml = q.commentaire ? `<div class="comm">${q.commentaire}</div>` : "";
+  const srcHtml = (q.sources && q.sources.length)
+    ? `<div class="srcline">📚 ${q.sources.map(s => `${s.pdf}${s.page ? " — p. " + s.page : ""}${s.section ? " · " + s.section : ""}`).join(" ; ")}</div>`
+    : "";
   el.feedback.hidden = false;
   el.feedback.className = "feedback " + (isRight ? "ok" : "ko");
   el.feedback.innerHTML = `
@@ -497,7 +575,9 @@ function validate(){
     <div>
       <b>${isRight ? "Sélection exacte — bien joué" : "Sélection incorrecte"}</b>
       <div class="ansline">Bonne(s) réponse(s) : <span>${correctLetters}</span></div>
-      <div class="exp">${q.exp}</div>
+      <div class="exp">${expHtml}</div>
+      ${commHtml}
+      ${srcHtml}
     </div>`;
 
   el.mainBtn.disabled = false;
