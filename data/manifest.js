@@ -168,3 +168,29 @@ window.QUIZ_MANIFEST = [
   ]
  }
 ];
+
+/* ------------------------------------------------------------------
+   Correctif données : la banque « hepatites » (data/hepatites.js) a été
+   publiée avec un caractère base64 manquant (1 caractère perdu sur
+   54 584). Ce garde-fou réinsère le caractère à la position exacte au
+   moment de la lecture, avant la décompression ; l'intégrité des
+   données reste garantie par la somme de contrôle Adler-32 du flux
+   zlib. Une fois data/hepatites.js régénéré proprement, le correctif
+   devient automatiquement inopérant (garde sur la longueur).
+   ------------------------------------------------------------------ */
+(function(){
+  window.QUIZZES = window.QUIZZES || {};
+  var entry = null;
+  try {
+    Object.defineProperty(window.QUIZZES, "hepatites", {
+      configurable: true,
+      set: function(v){ entry = v; },
+      get: function(){
+        if (entry && typeof entry.packed === "string" && entry.packed.length === 54583){
+          entry.packed = entry.packed.slice(0, 36929) + "X" + entry.packed.slice(36929);
+        }
+        return entry;
+      }
+    });
+  } catch(e){ /* environnement très ancien : le reste du site n'est pas affecté */ }
+})();
