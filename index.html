@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>QCM Virologie — Révision interactive en 8 thèmes</title>
-<meta name="description" content="QCM interactifs de virologie : hépatites virales, infections materno-fœtales, cutanées, respiratoires, SNC, diagnostic & gastro-entérites, oncovirologie et zoonoses. Réponses multiples, propositions mélangées à chaque session, feedback immédiat."/>
+<title>QCM Microbiologie — Révision interactive en 11 thèmes</title>
+<meta name="description" content="QCM interactifs de microbiologie médicale : virologie (hépatites, infections materno-fœtales, cutanées, respiratoires, SNC, oncovirologie, zoonoses) et bactériologie (structure, physiologie, antibiotiques, vaccins et antiviraux). Réponses multiples, propositions mélangées à chaque session, feedback immédiat."/>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧬</text></svg>"/>
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
@@ -90,6 +90,18 @@
   .sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:18px}
   .sec-head h2{font-size:1.3rem;font-weight:820;letter-spacing:-.4px}
   .sec-head span{font-size:.82rem;color:var(--muted);font-weight:600}
+
+  /* ---------- Groupes de thèmes ---------- */
+  .grp{margin-bottom:26px}
+  .grp-title{
+    display:flex;align-items:center;gap:10px;font-size:.82rem;font-weight:800;letter-spacing:1.1px;
+    text-transform:uppercase;color:var(--teal-dark);margin:6px 0 14px;
+  }
+  .grp-title::after{content:"";flex:1;height:1px;background:var(--line)}
+  .grp-title span{
+    font-size:.68rem;font-weight:700;letter-spacing:.4px;color:var(--muted);
+    background:#fff;border:1px solid var(--line);border-radius:999px;padding:3px 10px;
+  }
 
   /* ---------- Cards grid ---------- */
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
@@ -177,7 +189,7 @@
   <div class="wrap nav-in">
     <a class="brand" href="./">
       <span class="logo">🧬</span>
-      <span><b>QCM Virologie</b><small>Révision interactive</small></span>
+      <span><b>QCM Microbiologie</b><small>Révision interactive · Virologie & Bactériologie</small></span>
     </a>
     <div class="nav-right">
       <span class="pill hot" id="navTotal">— QCM</span>
@@ -190,8 +202,8 @@
 
 <header class="wrap hero">
   <span class="kicker">● Révision médicale interactive</span>
-  <h1>Testez vos connaissances en <span class="grad">virologie médicale</span></h1>
-  <p>Huit thèmes de QCM à réponses multiples : propositions mélangées à chaque session, feedback immédiat et notation exacte, comme à l’examen.</p>
+  <h1>Testez vos connaissances en <span class="grad">microbiologie médicale</span></h1>
+  <p>Onze thèmes de QCM à réponses multiples, en virologie comme en bactériologie : propositions mélangées à chaque session, feedback immédiat et notation exacte, comme à l’examen.</p>
   <div class="stats">
     <span class="stat"><b id="statTopics">5</b> thèmes</span>
     <span class="stat"><b id="statCount">—</b> questions</span>
@@ -210,7 +222,7 @@
       <h2>Choisissez un thème</h2>
       <span>Chaque QCM est corrigé au fil des questions</span>
     </div>
-    <div class="grid" id="topicsGrid">
+    <div id="topicsGrid">
       <!-- cards injected by script -->
     </div>
   </section>
@@ -250,7 +262,8 @@
 
   <footer>
     <b>Sources des QCM</b> —
-    Fiches Hépatites virales A/B/C/D/E · cCMV (ECCI 2024 / HAS) · Diagnostic anténatal · Infections néonatales · Herpesviridae · Poxviridae · Adénovirus · Éruptions morbilliformes · Orthomyxovirus · Paramyxoviridae · Surveillance de la grippe (IPA/INSP) · Infections virales du SNC (2025–2026) · Culture cellulaire · Diagnostic VIH (Algérie/OMS) · Sérologie · GEA virales · Fiches DEMS (Polyomaviridae, Papillomaviridae, Parvoviridae, Retroviridae) · Oncogenèse virale (2025–2026) · Zoonoses virales &amp; Arbovirus · One Health.<br>
+    Virologie : fiches Hépatites virales A/B/C/D/E · cCMV (ECCI 2024 / HAS) · Diagnostic anténatal · Infections néonatales · Herpesviridae · Poxviridae · Adénovirus · Éruptions morbilliformes · Orthomyxovirus · Paramyxoviridae · Surveillance de la grippe (IPA/INSP) · Infections virales du SNC (2025–2026) · Culture cellulaire · Diagnostic VIH (Algérie/OMS) · Sérologie · GEA virales · Fiches DEMS (Polyomaviridae, Papillomaviridae, Parvoviridae, Retroviridae) · Oncogenèse virale (2025–2026) · Zoonoses virales &amp; Arbovirus · One Health.<br>
+    Bactériologie &amp; transversal : Structure et anatomie fonctionnelle des bactéries · Physiologie bactérienne · Milieux de culture · Génétique bactérienne · Les Antibiotiques (pharmacologie, résistance, antibiogramme) · Vaccins et Sérothérapie · PEV Algérie · Chimiothérapie antivirale · Traitement et résistance du VIH · Surveillance virologique du traitement du VHB/C.<br>
     Site de révision — les questions sont en français. Vos scores sont stockés uniquement dans votre navigateur.
   </footer>
 </main>
@@ -267,6 +280,9 @@ const ACCENTS = {
   gastro:        {acc:"linear-gradient(135deg,#65a30d,#059669)", accBg:"#ecfccb", accBr:"#d9f99d", accTx:"#3f6212"},
   onco:          {acc:"linear-gradient(135deg,#6d28d9,#8b5cf6)", accBg:"#ede9fe", accBr:"#ddd6fe", accTx:"#5b21b6"},
   zoonoses:      {acc:"linear-gradient(135deg,#16a34a,#84cc16)", accBg:"#dcfce7", accBr:"#bbf7d0", accTx:"#166534"},
+  antibiotiques: {acc:"linear-gradient(135deg,#0369a1,#0ea5e9)", accBg:"#e0f2fe", accBr:"#bae6fd", accTx:"#075985"},
+  bacteriologie: {acc:"linear-gradient(135deg,#be123c,#fb7185)", accBg:"#ffe4e6", accBr:"#fecdd3", accTx:"#9f1239"},
+  vaccins:       {acc:"linear-gradient(135deg,#a16207,#eab308)", accBg:"#fefce8", accBr:"#fef08a", accTx:"#854d0e"},
   exam:          {acc:"linear-gradient(135deg,#8b5cf6,#ec4899)", accBg:"#ede9fe", accBr:"#ddd6fe", accTx:"#6d28d9"}
 };
 
@@ -312,8 +328,16 @@ document.getElementById("statCount").textContent = total;
 document.getElementById("navTotal").textContent = total + " QCM";
 document.getElementById("statTopics").textContent = manifest.length;
 
+/* Rendu groupé : une sous-section par groupe (Virologie, Bactériologie & transversal), puis l’examen blanc. */
 const grid = document.getElementById("topicsGrid");
-grid.innerHTML = manifest.map(t => cardHTML(t, false)) .join("") +
+const groups = [...new Set(manifest.map(t => t.group || "Autres"))];
+grid.innerHTML = groups.map(g => `
+  <div class="grp">
+    <h3 class="grp-title">${g} <span>${manifest.filter(t => (t.group||"Autres") === g).length} thèmes</span></h3>
+    <div class="grid">
+      ${manifest.filter(t => (t.group||"Autres") === g).map(t => cardHTML(t, false)).join("")}
+    </div>
+  </div>`).join("") +
   cardHTML(
     { id: "exam", title: "Examen blanc", icon: "🎯",
       themes: manifest.map(t => t.title) },
